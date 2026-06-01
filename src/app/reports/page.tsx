@@ -77,7 +77,7 @@ export default function ReportsPage() {
     }).reverse();
 
     if (checkouts) {
-        checkouts.forEach(co => {
+        checkouts.forEach((co: any) => {
             if (!co.checkout_date) return;
             const checkoutDateStr = new Date(co.checkout_date).toDateString();
             const dayMatch = last7Days.find(day => day.dateStr === checkoutDateStr);
@@ -90,7 +90,7 @@ export default function ReportsPage() {
     // 2. Popular Books
     const bookCounts: Record<string, number> = {};
     if (checkouts) {
-        checkouts.forEach(co => {
+        checkouts.forEach((co: any) => {
             const title = co.book_title || "Unknown Title";
             bookCounts[title] = (bookCounts[title] || 0) + 1;
         });
@@ -103,9 +103,9 @@ export default function ReportsPage() {
     // 3. Collection by Genre
     const genreCounts: Record<string, number> = {};
     if (books) {
-        books.forEach(b => {
+        books.forEach((b: any) => {
             if (b.genre && Array.isArray(b.genre)) {
-                b.genre.forEach(g => {
+                b.genre.forEach((g: string) => {
                     genreCounts[g] = (genreCounts[g] || 0) + 1;
                 });
             }
@@ -116,16 +116,16 @@ export default function ReportsPage() {
         .sort((a, b) => b.value - a.value);
 
     // 4. Inventory Summary
-    const totalCollectionValue = books?.reduce((acc, b) => {
+    const totalCollectionValue = books?.reduce((acc: number, b: any) => {
         const copies = b.total_copies || 0;
         const price = b.metadata?.price || b.metadata?.cost || 25.00;
         return acc + (copies * price);
     }, 0) || 0;
 
-    const lostCheckouts = checkouts?.filter(co => co.status === "lost") || [];
+    const lostCheckouts = checkouts?.filter((co: any) => co.status === "lost") || [];
     const lostReplacementFund = lostCheckouts.length * 50.00;
 
-    const outstandingFines = patrons?.reduce((acc, p) => {
+    const outstandingFines = patrons?.reduce((acc: number, p: any) => {
         const fine = typeof p.fines_due === "number" ? p.fines_due : parseFloat(p.fines_due || "0");
         return acc + fine;
     }, 0) || 0;
