@@ -265,87 +265,91 @@ export default function SettingsPage() {
                             </CardContent>
                         </Card>
 
-                        <Card>
-                            <CardHeader>
-                                <CardTitle className="flex items-center gap-2">
-                                    <Shield className="h-5 w-5" /> Session and Role
-                                </CardTitle>
-                                <CardDescription>Verify the active account and role in use.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-3">
-                                <div className="grid gap-3 md:grid-cols-2">
-                                    <div className="space-y-1">
-                                        <Label>Auth User ID</Label>
-                                        <Input value={user?.id || ""} readOnly className="font-mono text-xs" />
+                        {isAdmin && (
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="flex items-center gap-2">
+                                        <Shield className="h-5 w-5" /> Session and Role
+                                    </CardTitle>
+                                    <CardDescription>Verify the active account and role in use.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-3">
+                                    <div className="grid gap-3 md:grid-cols-2">
+                                        <div className="space-y-1">
+                                            <Label>Auth User ID</Label>
+                                            <Input value={user?.id || ""} readOnly className="font-mono text-xs" />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <Label>Auth Email</Label>
+                                            <Input value={user?.email || ""} readOnly />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <Label>Profile ID</Label>
+                                            <Input value={profile.id} readOnly className="font-mono text-xs" />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <Label>Profile Role</Label>
+                                            <Input value={profile.role} readOnly />
+                                        </div>
                                     </div>
-                                    <div className="space-y-1">
-                                        <Label>Auth Email</Label>
-                                        <Input value={user?.email || ""} readOnly />
+                                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                        <div className="text-xs text-muted-foreground">
+                                            {lastRoleRefresh ? `Last refreshed: ${lastRoleRefresh.toLocaleString()}` : "Not refreshed yet"}
+                                        </div>
+                                        <Button variant="outline" size="sm" onClick={handleRoleRefresh} disabled={isRefreshingRole}>
+                                            {isRefreshingRole ? "Refreshing..." : "Refresh Role"}
+                                        </Button>
                                     </div>
-                                    <div className="space-y-1">
-                                        <Label>Profile ID</Label>
-                                        <Input value={profile.id} readOnly className="font-mono text-xs" />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <Label>Profile Role</Label>
-                                        <Input value={profile.role} readOnly />
-                                    </div>
-                                </div>
-                                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                    <div className="text-xs text-muted-foreground">
-                                        {lastRoleRefresh ? `Last refreshed: ${lastRoleRefresh.toLocaleString()}` : "Not refreshed yet"}
-                                    </div>
-                                    <Button variant="outline" size="sm" onClick={handleRoleRefresh} disabled={isRefreshingRole}>
-                                        {isRefreshingRole ? "Refreshing..." : "Refresh Role"}
-                                    </Button>
-                                </div>
-                            </CardContent>
-                        </Card>
+                                </CardContent>
+                            </Card>
+                        )}
 
-                        <Card>
-                            <CardHeader>
-                                <CardTitle className="flex items-center gap-2">
-                                    <Shield className="h-5 w-5" /> Admin Bootstrap
-                                </CardTitle>
-                                <CardDescription>Force an admin role using server credentials.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-3">
-                                <div className="space-y-2">
-                                    <Label htmlFor="adminFullName">Full Name</Label>
-                                    <Input
-                                        id="adminFullName"
-                                        value={adminFullName}
-                                        onChange={(e) => setAdminFullName(e.target.value)}
-                                        placeholder="Admin full name"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="adminEmail">Target Email</Label>
-                                    <Input
-                                        id="adminEmail"
-                                        value={adminEmail}
-                                        onChange={(e) => setAdminEmail(e.target.value)}
-                                    />
-                                </div>
-                                <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-                                    <Button variant="outline" onClick={handleCreateAdminAccount} disabled={isCreatingAdmin} className="w-full sm:w-auto">
-                                        {isCreatingAdmin ? "Creating..." : "Create Admin Account"}
-                                    </Button>
-                                    <Button onClick={handleForceAdminRole} disabled={isForcingAdmin} className="w-full sm:w-auto">
-                                        {isForcingAdmin ? "Applying..." : "Force Admin Role"}
-                                    </Button>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="adminTempPassword">Temporary Password</Label>
-                                    <Input
-                                        id="adminTempPassword"
-                                        value={adminTempPassword}
-                                        readOnly
-                                        placeholder="Generated after admin creation"
-                                    />
-                                </div>
-                            </CardContent>
-                        </Card>
+                        {isAdmin && (
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="flex items-center gap-2">
+                                        <Shield className="h-5 w-5" /> Admin Bootstrap
+                                    </CardTitle>
+                                    <CardDescription>Force an admin role using server credentials.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-3">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="adminFullName">Full Name</Label>
+                                        <Input
+                                            id="adminFullName"
+                                            value={adminFullName}
+                                            onChange={(e) => setAdminFullName(e.target.value)}
+                                            placeholder="Admin full name"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="adminEmail">Target Email</Label>
+                                        <Input
+                                            id="adminEmail"
+                                            value={adminEmail}
+                                            onChange={(e) => setAdminEmail(e.target.value)}
+                                        />
+                                    </div>
+                                    <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                                        <Button variant="outline" onClick={handleCreateAdminAccount} disabled={isCreatingAdmin} className="w-full sm:w-auto">
+                                            {isCreatingAdmin ? "Creating..." : "Create Admin Account"}
+                                        </Button>
+                                        <Button onClick={handleForceAdminRole} disabled={isForcingAdmin} className="w-full sm:w-auto">
+                                            {isForcingAdmin ? "Applying..." : "Force Admin Role"}
+                                        </Button>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="adminTempPassword">Temporary Password</Label>
+                                        <Input
+                                            id="adminTempPassword"
+                                            value={adminTempPassword}
+                                            readOnly
+                                            placeholder="Generated after admin creation"
+                                        />
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        )}
 
                         <Card>
                             <CardHeader>
