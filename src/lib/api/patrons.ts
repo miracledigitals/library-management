@@ -215,6 +215,10 @@ export function useCreatePatron() {
                     throw new Error(`Account setup failed. Please contact your administrator. Details: ${error.message}`);
                 }
 
+                if (!data) {
+                    throw new Error("Patron was created but could not be retrieved from the database. This might be due to Row Level Security (RLS) policies.");
+                }
+
                 return mapPatronFromDB(data as unknown as PatronRow);
             }
         },

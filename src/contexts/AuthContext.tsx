@@ -77,7 +77,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     displayName: data.display_name,
                     role: data.role,
                     currentCheckouts: data.current_checkouts,
-                    finesDue: parseFloat(data.fines_due),
+                    finesDue: data.fines_due ? parseFloat(data.fines_due) : 0,
                     language: data.language,
                 });
             } else if (!data && !error && user) {
@@ -197,7 +197,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     displayName: data.display_name,
                     role: data.role,
                     currentCheckouts: data.current_checkouts,
-                    finesDue: parseFloat(data.fines_due),
+                    finesDue: data.fines_due ? parseFloat(data.fines_due) : 0,
                     language: data.language,
                 });
             } else {

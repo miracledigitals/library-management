@@ -197,6 +197,10 @@ export function useCreateBorrowRequest() {
                 throw error;
             }
 
+            if (!data) {
+                throw new Error("Borrow request was created but could not be retrieved from the database. This might be due to Row Level Security (RLS) policies.");
+            }
+
             const { data: auth } = await supabase.auth.getUser();
             if (auth?.user?.id) {
                 await supabase
@@ -244,6 +248,10 @@ export function useCreateReturnRequest() {
             if (error) {
                 console.error("Supabase error creating return request:", error);
                 throw error;
+            }
+
+            if (!data) {
+                throw new Error("Return request was created but could not be retrieved from the database. This might be due to Row Level Security (RLS) policies.");
             }
 
             const { data: auth } = await supabase.auth.getUser();
