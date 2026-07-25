@@ -67,17 +67,20 @@ export default function BooksPage() {
     const canBulkDelete = profile?.role === "admin";
 
     useEffect(() => {
-        const media = window.matchMedia("(max-width: 640px)");
-        const applyPreference = (matches: boolean) => {
-            if (matches) {
-                setViewMode("grid");
-            }
-        };
-        applyPreference(media.matches);
-        const handler = (event: MediaQueryListEvent) => applyPreference(event.matches);
-        media.addEventListener("change", handler);
-        return () => media.removeEventListener("change", handler);
+        const savedMode = localStorage.getItem("books_view_mode") as "table" | "grid" | null;
+        if (savedMode && (savedMode === "table" || savedMode === "grid")) {
+            setViewMode(savedMode);
+        }
     }, []);
+
+    const handleViewChange = (mode: "table" | "grid") => {
+        setViewMode(mode);
+        try {
+            localStorage.setItem("books_view_mode", mode);
+        } catch {
+            // ignore storage errors
+        }
+    };
 
     const resetFilters = () => {
         setSearch("");
@@ -245,28 +248,34 @@ export default function BooksPage() {
                         </SelectContent>
                     </Select>
 
-                    <Button variant="ghost" onClick={resetFilters} className="gap-2 w-full sm:w-auto">
-                        <FilterX className="h-4 w-4" />
-                        Reset
-                    </Button>
+                    <div className="flex items-center justify-between gap-2 w-full sm:w-auto sm:ml-auto">
+                        <Button variant="ghost" onClick={resetFilters} className="gap-2 sm:w-auto">
+                            <FilterX className="h-4 w-4" />
+                            Reset
+                        </Button>
 
-                    <div className="hidden sm:flex border rounded-md w-full sm:w-auto sm:ml-auto">
-                        <Button
-                            variant={viewMode === "grid" ? "secondary" : "ghost"}
-                            size="sm"
-                            className="rounded-r-none flex-1 sm:flex-none"
-                            onClick={() => setViewMode("grid")}
-                        >
-                            <LayoutGrid className="h-4 w-4" />
-                        </Button>
-                        <Button
-                            variant={viewMode === "table" ? "secondary" : "ghost"}
-                            size="sm"
-                            className="rounded-l-none flex-1 sm:flex-none"
-                            onClick={() => setViewMode("table")}
-                        >
-                            <ListIcon className="h-4 w-4" />
-                        </Button>
+                        <div className="flex border rounded-md shrink-0">
+                            <Button
+                                variant={viewMode === "grid" ? "secondary" : "ghost"}
+                                size="sm"
+                                className="rounded-r-none px-3"
+                                onClick={() => handleViewChange("grid")}
+                                title="Grid view"
+                                aria-label="Grid view"
+                            >
+                                <LayoutGrid className="h-4 w-4" />
+                            </Button>
+                            <Button
+                                variant={viewMode === "table" ? "secondary" : "ghost"}
+                                size="sm"
+                                className="rounded-l-none px-3"
+                                onClick={() => handleViewChange("table")}
+                                title="List view"
+                                aria-label="List view"
+                            >
+                                <ListIcon className="h-4 w-4" />
+                            </Button>
+                        </div>
                     </div>
                 </div>
 
@@ -275,17 +284,17 @@ export default function BooksPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead className="w-[50px]">
+                                    <TableHead className="w-[40px] sm:w-[50px]">
                                         <Checkbox
                                             checked={books && selectedIds.length === books.length && books.length > 0}
                                             onCheckedChange={toggleSelectAll}
                                         />
                                     </TableHead>
                                     <TableHead>Title</TableHead>
-                                    <TableHead>Author</TableHead>
-                                    <TableHead>ISBN</TableHead>
+                                    <TableHead className="hidden sm:table-cell">Author</TableHead>
+                                    <TableHead className="hidden md:table-cell">ISBN</TableHead>
+                                    <TableHead className="hidden lg:table-cell">Availability</TableHead>
                                     <TableHead>Status</TableHead>
-                                    <TableHead>Availability</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -295,9 +304,9 @@ export default function BooksPage() {
                                         <TableRow key={i}>
                                             <TableCell><Skeleton className="h-4 w-4" /></TableCell>
                                             <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                                            <TableCell className="hidden sm:table-cell"><Skeleton className="h-4 w-24" /></TableCell>
+                                            <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-24" /></TableCell>
+                                            <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-16" /></TableCell>
                                             <TableCell><Skeleton className="h-4 w-16" /></TableCell>
                                             <TableCell className="text-right"><Skeleton className="h-4 w-12 ml-auto" /></TableCell>
                                         </TableRow>
@@ -317,10 +326,13 @@ export default function BooksPage() {
                                                     onCheckedChange={() => toggleSelect(book.id || "")}
                                                 />
                                             </TableCell>
-                                            <TableCell className="font-medium">{book.title}</TableCell>
-                                            <TableCell>{book.author}</TableCell>
-                                            <TableCell className="font-mono text-xs">{book.isbn}</TableCell>
                                             <TableCell>
+                                                <div className="font-medium">{book.title}</div>
+                                                <div className="text-xs text-muted-foreground sm:hidden">{book.author}</div>
+                                            </TableCell>
+                                            <TableCell className="hidden sm:table-cell">{book.author}</TableCell>
+                                            <TableCell className="hidden md:table-cell font-mono text-xs">{book.isbn}</TableCell>
+                                            <TableCell className="hidden lg:table-cell text-xs text-muted-foreground">
                                                 {book.availableCopies} / {book.totalCopies}
                                             </TableCell>
                                             <TableCell>
