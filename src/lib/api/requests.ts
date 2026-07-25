@@ -13,6 +13,13 @@ type BorrowRequestRow = {
     created_at: string;
     status: BorrowRequest["status"];
     admin_notes: string | null;
+    books?: {
+        author?: string;
+        publisher?: string;
+    } | {
+        author?: string;
+        publisher?: string;
+    }[] | null;
 };
 
 type ReturnRequestRow = {
@@ -25,6 +32,13 @@ type ReturnRequestRow = {
     created_at: string;
     status: ReturnRequest["status"];
     admin_notes: string | null;
+    books?: {
+        author?: string;
+        publisher?: string;
+    } | {
+        author?: string;
+        publisher?: string;
+    }[] | null;
 };
 
 async function getPatronUserIdByPatronId(patronId: string) {
@@ -52,12 +66,15 @@ async function getPatronUserIdByPatronId(patronId: string) {
 }
 
 function mapBorrowRequestFromDB(data: BorrowRequestRow): BorrowRequest {
+    const bookInfo = Array.isArray(data.books) ? data.books[0] : data.books;
     return {
         id: data.id,
         bookId: data.book_id,
         patronId: data.patron_id,
         requesterName: data.requester_name,
         bookTitle: data.book_title,
+        bookAuthor: bookInfo?.author || undefined,
+        bookPublisher: bookInfo?.publisher || undefined,
         requestDate: data.created_at,
         status: data.status,
         adminNotes: data.admin_notes ?? undefined
@@ -65,6 +82,7 @@ function mapBorrowRequestFromDB(data: BorrowRequestRow): BorrowRequest {
 }
 
 function mapReturnRequestFromDB(data: ReturnRequestRow): ReturnRequest {
+    const bookInfo = Array.isArray(data.books) ? data.books[0] : data.books;
     return {
         id: data.id,
         checkoutId: data.checkout_id,
@@ -72,6 +90,8 @@ function mapReturnRequestFromDB(data: ReturnRequestRow): ReturnRequest {
         patronId: data.patron_id,
         requesterName: data.requester_name,
         bookTitle: data.book_title,
+        bookAuthor: bookInfo?.author || undefined,
+        bookPublisher: bookInfo?.publisher || undefined,
         requestDate: data.created_at,
         status: data.status,
         adminNotes: data.admin_notes ?? undefined
@@ -86,7 +106,7 @@ export function useBorrowRequests(status?: BorrowRequest['status']) {
 
             let query = supabase
                 .from('borrow_requests')
-                .select('*')
+                .select('*, books(author, publisher)')
                 .order('created_at', { ascending: false });
 
             if (status) {
@@ -111,7 +131,7 @@ export function useReturnRequests(status?: ReturnRequest['status']) {
 
             let query = supabase
                 .from('return_requests')
-                .select('*')
+                .select('*, books(author, publisher)')
                 .order('created_at', { ascending: false });
 
             if (status) {
@@ -137,7 +157,7 @@ export function usePatronRequests(patronId: string) {
 
             const { data, error } = await supabase
                 .from('borrow_requests')
-                .select('*')
+                .select('*, books(author, publisher)')
                 .eq('patron_id', patronId)
                 .order('created_at', { ascending: false });
 
@@ -160,7 +180,7 @@ export function usePatronReturnRequests(patronId: string) {
 
             const { data, error } = await supabase
                 .from('return_requests')
-                .select('*')
+                .select('*, books(author, publisher)')
                 .eq('patron_id', patronId)
                 .order('created_at', { ascending: false });
 

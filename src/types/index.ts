@@ -99,6 +99,8 @@ export interface BorrowRequest {
     patronId: string;
     requesterName: string;
     bookTitle: string;
+    bookAuthor?: string;
+    bookPublisher?: string;
     requestDate: string;
     status: 'pending' | 'approved' | 'denied';
     adminNotes?: string;
@@ -111,6 +113,8 @@ export interface ReturnRequest {
     patronId: string;
     requesterName: string;
     bookTitle: string;
+    bookAuthor?: string;
+    bookPublisher?: string;
     requestDate: string;
     status: 'pending' | 'approved' | 'denied';
     adminNotes?: string;

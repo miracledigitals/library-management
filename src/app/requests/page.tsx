@@ -101,8 +101,10 @@ export default function RequestsPage() {
                                         <TableHead>Date</TableHead>
                                         <TableHead>Member</TableHead>
                                         <TableHead>Book</TableHead>
+                                        <TableHead>Author</TableHead>
+                                        <TableHead>Publisher</TableHead>
                                         <TableHead>Status</TableHead>
-                                    <TableHead className="text-left sm:text-right">Actions</TableHead>
+                                        <TableHead className="text-left sm:text-right">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -112,13 +114,15 @@ export default function RequestsPage() {
                                                 <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                                                 <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                                                 <TableCell><Skeleton className="h-4 w-40" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-28" /></TableCell>
                                                 <TableCell><Skeleton className="h-6 w-16" /></TableCell>
-                                            <TableCell className="text-left sm:text-right"><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
+                                                <TableCell className="text-left sm:text-right"><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
                                             </TableRow>
                                         ))
                                     ) : requests?.length === 0 ? (
                                         <TableRow>
-                                            <TableCell colSpan={5} className="text-center py-8 text-muted-foreground italic">
+                                            <TableCell colSpan={7} className="text-center py-8 text-muted-foreground italic">
                                                 No pending requests.
                                             </TableCell>
                                         </TableRow>
@@ -139,6 +143,12 @@ export default function RequestsPage() {
                                                             {request.adminNotes}
                                                         </div>
                                                     )}
+                                                </TableCell>
+                                                <TableCell className="text-sm">
+                                                    {request.bookAuthor || "—"}
+                                                </TableCell>
+                                                <TableCell className="text-sm">
+                                                    {request.bookPublisher || "—"}
                                                 </TableCell>
                                                 <TableCell>
                                                     <Badge variant={
