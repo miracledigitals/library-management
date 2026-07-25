@@ -492,9 +492,10 @@ export default function BooksPage() {
                                                 )}
                                             </div>
                                         </div>
-                                    );
-                                })
-                            )}
+                                    </div>
+                                );
+                            })
+                        )}
                         </div>
                     </div>
                 ) : (
