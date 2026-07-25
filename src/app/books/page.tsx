@@ -5,14 +5,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useBooks } from "@/lib/api/books";
 import { useQueryClient } from "@tanstack/react-query";
 import type { MembershipType, MembershipStatus } from "@/types";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow
-} from "@/components/ui/table";
+
 import { Input } from "@/components/ui/input";
 import {
     Select,
@@ -280,120 +273,175 @@ export default function BooksPage() {
                 </div>
 
                 {viewMode === "table" ? (
-                    <div className="rounded-md border bg-card">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead className="w-[40px] sm:w-[50px]">
-                                        <Checkbox
-                                            checked={books && selectedIds.length === books.length && books.length > 0}
-                                            onCheckedChange={toggleSelectAll}
-                                        />
-                                    </TableHead>
-                                    <TableHead>Title</TableHead>
-                                    <TableHead className="hidden sm:table-cell">Author</TableHead>
-                                    <TableHead className="hidden md:table-cell">ISBN</TableHead>
-                                    <TableHead className="hidden lg:table-cell">Availability</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {isLoading ? (
-                                    Array.from({ length: 5 }).map((_, i) => (
-                                        <TableRow key={i}>
-                                            <TableCell><Skeleton className="h-4 w-4" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                            <TableCell className="hidden sm:table-cell"><Skeleton className="h-4 w-24" /></TableCell>
-                                            <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-24" /></TableCell>
-                                            <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-16" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                            <TableCell className="text-right"><Skeleton className="h-4 w-12 ml-auto" /></TableCell>
-                                        </TableRow>
-                                    ))
-                                ) : books?.length === 0 ? (
-                                    <TableRow>
-                                        <TableCell colSpan={7} className="text-center py-8 text-muted-foreground italic">
-                                            No books found. Try adjusting your filters.
-                                        </TableCell>
-                                    </TableRow>
-                                ) : (
-                                    books?.map((book) => (
-                                        <TableRow key={book.id || `book-${book.isbn}`}>
-                                            <TableCell>
-                                                <Checkbox
-                                                    checked={selectedIds.includes(book.id || "")}
-                                                    onCheckedChange={() => toggleSelect(book.id || "")}
+                    <div className="rounded-lg border bg-card shadow-xs overflow-hidden w-full">
+                        {/* Table / List Header */}
+                        <div className="bg-muted/50 border-b px-3 py-2.5 sm:px-4 flex items-center justify-between text-xs font-semibold text-muted-foreground uppercase tracking-wider w-full">
+                            <div className="flex items-center gap-3 flex-1 min-w-0">
+                                <Checkbox
+                                    checked={books && selectedIds.length === books.length && books.length > 0}
+                                    onCheckedChange={toggleSelectAll}
+                                />
+                                <span>Book Details</span>
+                            </div>
+                            <div className="hidden lg:flex items-center gap-6 shrink-0 mr-4 font-semibold">
+                                <span className="w-24">Genre</span>
+                                <span className="w-28">ISBN</span>
+                                <span className="w-24 text-center">Availability</span>
+                            </div>
+                            <div className="flex items-center gap-4 shrink-0">
+                                <span className="hidden sm:inline">Status & Actions</span>
+                                <span className="sm:hidden">Actions</span>
+                            </div>
+                        </div>
+
+                        {/* List Items */}
+                        <div className="divide-y divide-border">
+                            {isLoading ? (
+                                Array.from({ length: 5 }).map((_, i) => (
+                                    <div key={i} className="p-3 sm:p-4 flex items-center justify-between gap-3">
+                                        <div className="flex items-center gap-3 flex-1">
+                                            <Skeleton className="h-4 w-4 shrink-0" />
+                                            <div className="space-y-1 flex-1">
+                                                <Skeleton className="h-4 w-1/3" />
+                                                <Skeleton className="h-3 w-1/4" />
+                                            </div>
+                                        </div>
+                                        <Skeleton className="h-8 w-24 shrink-0" />
+                                    </div>
+                                ))
+                            ) : books?.length === 0 ? (
+                                <div className="py-12 text-center text-muted-foreground italic text-sm">
+                                    No books found. Try adjusting your filters.
+                                </div>
+                            ) : (
+                                books?.map((book) => (
+                                    <div
+                                        key={book.id || `book-${book.isbn}`}
+                                        className="p-3 sm:p-4 hover:bg-muted/40 transition-colors w-full min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                                    >
+                                        {/* Left: Checkbox & Book Info */}
+                                        <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                                            <Checkbox
+                                                checked={selectedIds.includes(book.id || "")}
+                                                onCheckedChange={() => toggleSelect(book.id || "")}
+                                                className="mt-1 sm:mt-0 shrink-0"
+                                            />
+                                            {book.coverImage ? (
+                                                <img
+                                                    src={book.coverImage}
+                                                    alt={book.title}
+                                                    loading="lazy"
+                                                    className="w-9 h-12 object-cover rounded shadow-2xs shrink-0 hidden xs:block"
                                                 />
-                                            </TableCell>
-                                            <TableCell>
-                                                <div className="font-medium">{book.title}</div>
-                                                <div className="text-xs text-muted-foreground sm:hidden">{book.author}</div>
-                                            </TableCell>
-                                            <TableCell className="hidden sm:table-cell">{book.author}</TableCell>
-                                            <TableCell className="hidden md:table-cell font-mono text-xs">{book.isbn}</TableCell>
-                                            <TableCell className="hidden lg:table-cell text-xs text-muted-foreground">
+                                            ) : null}
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    <h3 className="font-semibold text-sm sm:text-base text-foreground truncate leading-snug">
+                                                        {book.title}
+                                                    </h3>
+                                                </div>
+                                                <p className="text-xs sm:text-sm text-muted-foreground truncate mt-0.5">
+                                                    {book.author}
+                                                </p>
+                                                {/* Mobile-only inline details */}
+                                                <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-muted-foreground lg:hidden">
+                                                    <span className="bg-muted px-2 py-0.5 rounded text-[11px] font-medium">
+                                                        {book.genre}
+                                                    </span>
+                                                    <span className="font-medium text-[11px]">
+                                                        {book.availableCopies} / {book.totalCopies} available
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Middle (Desktop): Genre, ISBN, Availability */}
+                                        <div className="hidden lg:flex items-center gap-6 shrink-0 text-xs text-muted-foreground">
+                                            <span className="w-24 truncate">{book.genre}</span>
+                                            <span className="font-mono text-xs w-28 truncate">{book.isbn}</span>
+                                            <span className="w-24 text-center font-medium">
                                                 {book.availableCopies} / {book.totalCopies}
-                                            </TableCell>
-                                            <TableCell>
-                                                <Badge variant={
+                                            </span>
+                                        </div>
+
+                                        {/* Right: Status Badge & Action Buttons */}
+                                        <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/40">
+                                            <Badge
+                                                variant={
                                                     book.status === "available" ? "default" :
                                                         book.status === "low_stock" ? "secondary" : "destructive"
-                                                }>
-                                                    {book.status.replace("_", " ")}
-                                                </Badge>
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                <div className="flex justify-end gap-2">
-                                                    <Link href={`/books/${book.id}`}>
-                                                        <Button variant="ghost" size="sm">View</Button>
-                                                    </Link>
-                                                    {isPatron && (
-                                                        (() => {
-                                                            const activeCheckout = patronCheckouts?.find(checkout => checkout.bookId === book.id);
-                                                            if (activeCheckout) {
-                                                                const pendingReturn = myReturnRequests?.find(
-                                                                    request => request.checkoutId === activeCheckout.id && request.status === "pending"
-                                                                );
-                                                                if (pendingReturn) {
-                                                                    return <Badge variant="secondary" className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-blue-200">Return Requested</Badge>;
-                                                                }
+                                                }
+                                                className="capitalize text-xs shrink-0"
+                                            >
+                                                {book.status.replace("_", " ")}
+                                            </Badge>
+
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <Link href={`/books/${book.id}`}>
+                                                    <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs">
+                                                        View
+                                                    </Button>
+                                                </Link>
+
+                                                {isPatron && (
+                                                    (() => {
+                                                        const activeCheckout = patronCheckouts?.find(checkout => checkout.bookId === book.id);
+                                                        if (activeCheckout) {
+                                                            const pendingReturn = myReturnRequests?.find(
+                                                                request => request.checkoutId === activeCheckout.id && request.status === "pending"
+                                                            );
+                                                            if (pendingReturn) {
                                                                 return (
-                                                                    <Button
-                                                                        size="sm"
-                                                                        variant="outline"
-                                                                        className="gap-1.5"
-                                                                        disabled={createReturnRequest.isPending}
-                                                                        onClick={() => handleRequestReturn(activeCheckout, book)}
-                                                                    >
-                                                                        {createReturnRequest.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
-                                                                        Request Return
-                                                                    </Button>
+                                                                    <Badge variant="secondary" className="bg-blue-100 text-blue-700 hover:bg-blue-100 border-blue-200 py-1 h-8">
+                                                                        Return Requested
+                                                                    </Badge>
                                                                 );
                                                             }
-                                                            const existingRequest = myRequests?.find(r => r.bookId === book.id && r.status === "pending");
-                                                            if (existingRequest) return <Badge variant="secondary" className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-amber-200">Pending</Badge>;
-
                                                             return (
                                                                 <Button
                                                                     size="sm"
-                                                                    className="gap-1.5"
-                                                                    disabled={book.availableCopies === 0 || createRequest.isPending}
-                                                                    onClick={() => handleRequestBorrow(book)}
+                                                                    variant="outline"
+                                                                    className="h-8 px-2.5 text-xs gap-1.5"
+                                                                    disabled={createReturnRequest.isPending}
+                                                                    onClick={() => handleRequestReturn(activeCheckout, book)}
                                                                 >
-                                                                    {createRequest.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <BookCheck className="h-3.5 w-3.5" />}
-                                                                    Apply
+                                                                    {createReturnRequest.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+                                                                    Return
                                                                 </Button>
                                                             );
-                                                        })()
-                                                    )}
-                                                </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
-                                )}
-                            </TableBody>
-                        </Table>
+                                                        }
+                                                        const existingRequest = myRequests?.find(r => r.bookId === book.id && r.status === "pending");
+                                                        if (existingRequest) {
+                                                            return (
+                                                                <Badge variant="secondary" className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-amber-200 py-1 h-8">
+                                                                    Pending
+                                                                </Badge>
+                                                            );
+                                                        }
+
+                                                        return (
+                                                            <Button
+                                                                size="sm"
+                                                                className="h-8 px-3 text-xs gap-1.5"
+                                                                disabled={book.availableCopies === 0 || createRequest.isPending}
+                                                                onClick={() => handleRequestBorrow(book)}
+                                                            >
+                                                                {createRequest.isPending ? (
+                                                                    <Loader2 className="h-3 w-3 animate-spin" />
+                                                                ) : (
+                                                                    <BookCheck className="h-3.5 w-3.5" />
+                                                                )}
+                                                                Apply
+                                                            </Button>
+                                                        );
+                                                    })()
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
                     </div>
                 ) : (
                     <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
