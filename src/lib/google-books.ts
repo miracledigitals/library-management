@@ -91,3 +91,57 @@ export async function searchBooks(query: string): Promise<GoogleBookSearchResult
         return [];
     }
 }
+
+export async function fetchBookCoverFromInternet(
+    isbn?: string,
+    title?: string,
+    author?: string
+): Promise<string | null> {
+    // 1. Try ISBN lookup via Google Books API first
+    if (isbn && !isbn.startsWith("AUTO-")) {
+        const cleanIsbn = isbn.replace(/-/g, "").trim();
+        try {
+            const info = await lookupISBN(cleanIsbn);
+            if (info?.imageLinks?.thumbnail) {
+                return info.imageLinks.thumbnail.replace("http://", "https://");
+            }
+        } catch (e) {
+            console.warn("Google Books ISBN lookup error:", e);
+        }
+
+        // 2. Try OpenLibrary Covers API by ISBN
+        if (cleanIsbn.length === 10 || cleanIsbn.length === 13) {
+            return `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-L.jpg`;
+        }
+    }
+
+    // 3. Try Google Books search by Title + Author
+    if (title) {
+        try {
+            const query = `intitle:${title}${author ? ` inauthor:${author}` : ""}`;
+            const results = await searchBooks(query);
+            const match = results.find((r) => r.imageLinks?.thumbnail);
+            if (match?.imageLinks?.thumbnail) {
+                return match.imageLinks.thumbnail.replace("http://", "https://");
+            }
+        } catch (e) {
+            console.warn("Google Books search cover lookup error:", e);
+        }
+    }
+
+    // 4. Return OpenLibrary fallback search or null
+    if (isbn && !isbn.startsWith("AUTO-")) {
+        const cleanIsbn = isbn.replace(/-/g, "").trim();
+        return `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-M.jpg`;
+    }
+
+    return null;
+}
+
+export function getFallbackCoverUrl(book: { isbn?: string; title?: string }): string | null {
+    if (book.isbn && !book.isbn.startsWith("AUTO-")) {
+        const cleanIsbn = book.isbn.replace(/-/g, "").trim();
+        return `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-M.jpg`;
+    }
+    return null;
+}

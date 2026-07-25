@@ -20,16 +20,17 @@ import { Plus, Search, FilterX } from "lucide-react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useDeleteBook } from "@/lib/api/books";
+import { useDeleteBook, useUpdateBook } from "@/lib/api/books";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCreateBorrowRequest, useCreateReturnRequest, usePatronRequests, usePatronReturnRequests } from "@/lib/api/requests";
 import { usePatronByEmail, useCreatePatron } from "@/lib/api/patrons";
 import { usePatronCheckouts } from "@/lib/api/checkouts";
-import { Loader2, BookCheck, LayoutGrid, List as ListIcon } from "lucide-react";
+import { Loader2, BookCheck, LayoutGrid, List as ListIcon, Sparkles, Book as BookIcon } from "lucide-react";
 import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { BorrowRequestModal } from "@/components/books/BorrowRequestModal";
 import { Book as BookType, Checkout } from "@/types";
+import { fetchBookCoverFromInternet, getFallbackCoverUrl } from "@/lib/google-books";
 
 export default function BooksPage() {
     const [search, setSearch] = useState("");
@@ -40,6 +41,7 @@ export default function BooksPage() {
     const [selectedBookForModal, setSelectedBookForModal] = useState<BookType | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [createdPatronId, setCreatedPatronId] = useState<string>("");
+    const [isFetchingCovers, setIsFetchingCovers] = useState(false);
     const queryClient = useQueryClient();
 
     const { profile, user } = useAuth();
@@ -52,12 +54,50 @@ export default function BooksPage() {
     const { data: myReturnRequests } = usePatronReturnRequests(activePatronId);
     const { data: patronCheckouts } = usePatronCheckouts(activePatronId);
     const deleteBook = useDeleteBook();
+    const updateBook = useUpdateBook();
     const createRequest = useCreateBorrowRequest();
     const createReturnRequest = useCreateReturnRequest();
     const createPatron = useCreatePatron();
 
     const isPatron = profile?.role === "patron";
     const canBulkDelete = profile?.role === "admin";
+
+    const handleAutoFetchCovers = async () => {
+        if (!books || books.length === 0) {
+            toast.info("No books found in catalog.");
+            return;
+        }
+        setIsFetchingCovers(true);
+        toast.info("Auto-fetching book cover images from the internet...");
+
+        let updatedCount = 0;
+        try {
+            for (const book of books) {
+                if (!book.id) continue;
+                if (!book.coverImage) {
+                    const imageUrl = await fetchBookCoverFromInternet(book.isbn, book.title, book.author);
+                    if (imageUrl) {
+                        await updateBook.mutateAsync({
+                            id: book.id,
+                            coverImage: imageUrl,
+                        });
+                        updatedCount++;
+                    }
+                }
+            }
+            if (updatedCount > 0) {
+                toast.success(`Successfully added pictures to ${updatedCount} books!`);
+                refetch();
+            } else {
+                toast.info("All catalog books already have pictures!");
+            }
+        } catch (err: unknown) {
+            console.error("Error auto-fetching covers:", err);
+            toast.error("Failed to auto-fetch some book covers.");
+        } finally {
+            setIsFetchingCovers(false);
+        }
+    };
 
     useEffect(() => {
         const savedMode = localStorage.getItem("books_view_mode") as "table" | "grid" | null;
@@ -186,12 +226,26 @@ export default function BooksPage() {
                             Manage your library&apos;s collection and inventory.
                         </p>
                     </div>
-                    <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:justify-end sm:items-center">
                         {selectedIds.length > 0 && (
                             <Button variant="destructive" onClick={handleBulkDelete} className="w-full sm:w-auto">
                                 Delete Selected ({selectedIds.length})
                             </Button>
                         )}
+                        <Button
+                            variant="outline"
+                            onClick={handleAutoFetchCovers}
+                            disabled={isFetchingCovers}
+                            className="gap-2 w-full sm:w-auto"
+                            title="Auto-fetch missing cover images from the internet"
+                        >
+                            {isFetchingCovers ? (
+                                <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                            ) : (
+                                <Sparkles className="h-4 w-4 text-amber-500" />
+                            )}
+                            {isFetchingCovers ? "Fetching Covers..." : "Auto-Fetch Covers"}
+                        </Button>
                         {profile?.role === "admin" && (
                             <Link href="/books/new">
                                 <Button className="gap-2 w-full sm:w-auto">
@@ -308,26 +362,32 @@ export default function BooksPage() {
                                     No books found. Try adjusting your filters.
                                 </div>
                             ) : (
-                                books?.map((book) => (
-                                    <div
-                                        key={book.id || `book-${book.isbn}`}
-                                        className="p-3 sm:p-4 hover:bg-muted/40 transition-colors w-full min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                                    >
-                                        {/* Left: Checkbox & Book Info */}
-                                        <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-                                            <Checkbox
-                                                checked={selectedIds.includes(book.id || "")}
-                                                onCheckedChange={() => toggleSelect(book.id || "")}
-                                                className="mt-1 sm:mt-0 shrink-0"
-                                            />
-                                            {book.coverImage ? (
-                                                <img
-                                                    src={book.coverImage}
-                                                    alt={book.title}
-                                                    loading="lazy"
-                                                    className="w-9 h-12 object-cover rounded shadow-2xs shrink-0 hidden xs:block"
+                                books?.map((book) => {
+                                    const coverUrl = book.coverImage || getFallbackCoverUrl(book);
+                                    return (
+                                        <div
+                                            key={book.id || `book-${book.isbn}`}
+                                            className="p-3 sm:p-4 hover:bg-muted/40 transition-colors w-full min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                                        >
+                                            {/* Left: Checkbox & Book Info */}
+                                            <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                                                <Checkbox
+                                                    checked={selectedIds.includes(book.id || "")}
+                                                    onCheckedChange={() => toggleSelect(book.id || "")}
+                                                    className="mt-1 sm:mt-0 shrink-0"
                                                 />
-                                            ) : null}
+                                                {coverUrl ? (
+                                                    <img
+                                                        src={coverUrl}
+                                                        alt={book.title}
+                                                        loading="lazy"
+                                                        className="w-9 h-12 object-cover rounded shadow-2xs shrink-0 hidden xs:block"
+                                                    />
+                                                ) : (
+                                                    <div className="w-9 h-12 bg-muted rounded flex items-center justify-center shrink-0 hidden xs:flex">
+                                                        <BookIcon className="h-4 w-4 text-muted-foreground/60" />
+                                                    </div>
+                                                )}
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-2">
                                                     <h3 className="font-semibold text-sm sm:text-base text-foreground truncate leading-snug">
@@ -432,8 +492,8 @@ export default function BooksPage() {
                                                 )}
                                             </div>
                                         </div>
-                                    </div>
-                                ))
+                                    );
+                                })
                             )}
                         </div>
                     </div>
@@ -457,22 +517,25 @@ export default function BooksPage() {
                                 No books found. Try adjusting your filters.
                             </div>
                         ) : (
-                            books?.map((book) => (
-                                <Card key={book.id || `card-${book.isbn}`} className="overflow-hidden flex flex-col group transition-shadow sm:hover:shadow-md">
-                                    <div className="aspect-[3/4] bg-muted relative overflow-hidden">
-                                        {book.coverImage ? (
-                                            <img
-                                                src={book.coverImage}
-                                                alt={book.title}
-                                                loading="lazy"
-                                                decoding="async"
-                                                className="object-cover w-full h-full transition-transform duration-300 sm:group-hover:scale-105"
-                                            />
-                                        ) : (
-                                            <div className="flex items-center justify-center h-full text-muted-foreground italic text-xs p-4 text-center">
-                                                No cover available
-                                            </div>
-                                        )}
+                            books?.map((book) => {
+                                const coverUrl = book.coverImage || getFallbackCoverUrl(book);
+                                return (
+                                    <Card key={book.id || `card-${book.isbn}`} className="overflow-hidden flex flex-col group transition-shadow sm:hover:shadow-md">
+                                        <div className="aspect-[3/4] bg-muted relative overflow-hidden flex items-center justify-center">
+                                            {coverUrl ? (
+                                                <img
+                                                    src={coverUrl}
+                                                    alt={book.title}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    className="object-cover w-full h-full transition-transform duration-300 sm:group-hover:scale-105"
+                                                />
+                                            ) : (
+                                                <div className="flex flex-col items-center justify-center h-full text-muted-foreground italic text-xs p-4 text-center">
+                                                    <BookIcon className="h-8 w-8 mb-2 opacity-50" />
+                                                    <span>{book.title}</span>
+                                                </div>
+                                            )}
                                         <div className="absolute top-2 right-2 flex flex-col gap-2">
                                             <Badge variant={
                                                 book.status === "available" ? "default" :
@@ -535,8 +598,9 @@ export default function BooksPage() {
                                         )}
                                     </CardFooter>
                                 </Card>
-                            ))
-                        )}
+                            );
+                        })
+                    )}
                     </div>
                 )}
             </div>
