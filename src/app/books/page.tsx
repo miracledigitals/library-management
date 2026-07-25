@@ -220,12 +220,6 @@ export default function BooksPage() {
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="All">All Genres</SelectItem>
-                            <SelectItem value="Fiction">Fiction</SelectItem>
-                            <SelectItem value="Non-Fiction">Non-Fiction</SelectItem>
-                            <SelectItem value="Science">Science</SelectItem>
-                            <SelectItem value="Technology">Technology</SelectItem>
-                            <SelectItem value="Biography">Biography</SelectItem>
-                            <SelectItem value="History">History</SelectItem>
                         </SelectContent>
                     </Select>
 
