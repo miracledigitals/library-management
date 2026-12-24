@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LABRINTH</string>
+
+    <color name="system_bar">#FFFFFF</color>
+    <color name="system_bar_dark">#000000</color>
+    <color name="splash_background">#FFFFFF</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
+
+    <style name="Theme.Labrinth" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:statusBarColor">@color/system_bar</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
