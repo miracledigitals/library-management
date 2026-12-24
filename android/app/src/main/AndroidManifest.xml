@@ -62,6 +62,13 @@
             </intent-filter>
         </activity>
 
+        <!-- LauncherActivity enables this on every launch and crashes if it isn't declared. -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
+            <meta-data
+                android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL"
+                android:value="@string/launch_url" />
+        </activity>
+
         <!-- Hands the splash image to the browser. -->
         <provider
             android:name="androidx.core.content.FileProvider"
