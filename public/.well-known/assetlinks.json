@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.miracledigitals.labrinth",
+      "sha256_cert_fingerprints": ["94:AC:A4:32:65:AB:35:ED:FB:89:95:73:5A:A0:18:45:52:7B:D9:EC:AF:06:DD:E3:E4:4A:B7:1A:16:45:97:84"]
+    }
+  }
+]

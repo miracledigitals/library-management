@@ -1,0 +1,54 @@
+plugins {
+    id "com.android.application"
+}
+
+def webHost = project.property("webHost")
+
+// Signing details live in android/keystore.properties, which is never committed.
+def keystoreFile = rootProject.file("keystore.properties")
+def keystore = new Properties()
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { keystore.load(it) }
+}
+
+android {
+    namespace = "com.miracledigitals.labrinth"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.miracledigitals.labrinth"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0.0"
+
+        manifestPlaceholders = [webHost: webHost]
+        resValue "string", "launch_url", "https://${webHost}/"
+        resValue "string", "asset_statements",
+                "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${webHost}\\\"}}]"
+    }
+
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            release {
+                storeFile = rootProject.file(keystore["storeFile"])
+                storePassword = keystore["storePassword"]
+                keyAlias = keystore["keyAlias"]
+                keyPassword = keystore["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0"
+}
